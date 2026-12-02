@@ -19,8 +19,7 @@ function Login({ onLogin }) {
       });
 
       // Guardar o token antes de navegar para outra página
-     onLogin(resposta.data.token);
-
+    onLogin(resposta.data.token, resposta.data.usuario);
      alert("Login realizado com sucesso!");
     } catch (error) {
       console.error("Erro ao realizar login:", error);

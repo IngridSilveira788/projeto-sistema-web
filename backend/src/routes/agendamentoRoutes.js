@@ -1,6 +1,8 @@
+
 const express = require("express");
 
 const authMiddleware = require("../middlewares/authMiddleware");
+const roleMiddleware = require("../middlewares/roleMiddleware");
 
 const {
   criarAgendamento,
@@ -13,23 +15,52 @@ const {
 
 const router = express.Router();
 
-router.post("/", authMiddleware, criarAgendamento);
+// Clientes podem criar seus próprios agendamentos.
+router.post(
+  "/",
+  authMiddleware,
+  roleMiddleware("cliente"),
+  criarAgendamento
+);
 
-router.get("/", authMiddleware, listarAgendamentos);
+// Clientes e administradores podem listar.
+// O controller diferencia os registros por perfil.
+router.get(
+  "/",
+  authMiddleware,
+  roleMiddleware("admin", "cliente"),
+  listarAgendamentos
+);
 
-router.get("/:id", authMiddleware, buscarAgendamento);
+// Consulta individual.
+router.get(
+  "/:id",
+  authMiddleware,
+  roleMiddleware("admin", "cliente"),
+  buscarAgendamento
+);
 
-router.put("/:id", authMiddleware, atualizarAgendamento);
+// Atualização.
+router.put(
+  "/:id",
+  authMiddleware,
+  roleMiddleware("admin", "cliente"),
+  atualizarAgendamento
+);
 
+// Cancelamento.
 router.patch(
   "/:id/cancelar",
   authMiddleware,
+  roleMiddleware("admin", "cliente"),
   cancelarAgendamento
 );
 
+// Exclusão.
 router.delete(
   "/:id",
   authMiddleware,
+  roleMiddleware("admin", "cliente"),
   excluirAgendamento
 );
 

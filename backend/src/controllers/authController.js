@@ -12,13 +12,6 @@ async function register(req, res) {
       });
     }
 
-    const usuario = await User.create({
-      name,
-      email,
-      password: passwordHash,
-      role: "cliente",
-    });
-
     const usuarioExistente = await User.findOne({ email });
 
     if (usuarioExistente) {
@@ -33,6 +26,7 @@ async function register(req, res) {
       name,
       email,
       password: passwordHash,
+      role: "cliente",
     });
 
     return res.status(201).json({
@@ -41,6 +35,7 @@ async function register(req, res) {
         id: usuario._id,
         name: usuario.name,
         email: usuario.email,
+        role: usuario.role,
       },
     });
   } catch (erro) {
@@ -80,23 +75,27 @@ async function login(req, res) {
       });
     }
 
+    const role = usuario.role || "cliente";
+
     const token = jwt.sign(
-  {
-    id: usuario._id,
-    role: usuario.role || "cliente",
-  },
-  process.env.JWT_SECRET,
-  { expiresIn: "8h" }
-);
+      {
+        id: usuario._id,
+        role,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: "8h" }
+    );
 
     return res.json({
       mensagem: "Login realizado com sucesso",
       token,
-      role: usuario.role || "cliente",
+      usuario: {
+        id: usuario._id,
+        name: usuario.name,
+        email: usuario.email,
+        role,
+      },
     });
-
-
-    
   } catch (erro) {
     return res.status(500).json({
       mensagem: "Erro ao realizar login",
