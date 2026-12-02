@@ -1,0 +1,375 @@
+
+.admin-agendamentos-page {
+  min-height: 100vh;
+  padding: 42px 20px;
+  box-sizing: border-box;
+  background: #faf7f2;
+  color: #244238;
+  font-family: Arial, sans-serif;
+}
+
+.admin-agendamentos-container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.admin-agendamentos-voltar {
+  padding: 10px 16px;
+  margin-bottom: 28px;
+  background: transparent;
+  color: #244238;
+  border: 1px solid #244238;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.admin-agendamentos-voltar:hover {
+  background: #e8efe9;
+}
+
+.admin-agendamentos-header {
+  margin-bottom: 30px;
+}
+
+.admin-agendamentos-marca {
+  margin: 0 0 10px;
+  color: #17483e;
+  font-family: Georgia, serif;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.admin-agendamentos-header h1 {
+  margin: 0;
+  color: #d99ba6;
+  font-family: Georgia, serif;
+  font-size: clamp(32px, 5vw, 44px);
+  font-weight: normal;
+}
+
+.admin-agendamentos-header > p:last-child {
+  color: #65746c;
+  line-height: 1.6;
+}
+
+.admin-agendamentos-resumo {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.admin-agendamentos-resumo article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #eee5df;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(36, 66, 56, 0.05);
+}
+
+.admin-agendamentos-resumo span {
+  color: #65746c;
+  font-size: 13px;
+}
+
+.admin-agendamentos-resumo strong {
+  color: #17483e;
+  font-family: Georgia, serif;
+  font-size: 30px;
+  font-weight: normal;
+}
+
+.admin-agendamentos-mensagem {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  background: #edf4ee;
+  color: #244238;
+  border-left: 4px solid #17483e;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+
+.admin-agendamentos-lista {
+  padding: 26px;
+  background: #ffffff;
+  border: 1px solid #eee5df;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(36, 66, 56, 0.06);
+}
+
+.admin-agendamentos-lista-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-agendamentos-lista-header h2 {
+  margin: 0;
+  color: #17483e;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: normal;
+}
+
+.admin-agendamentos-lista-header button {
+  padding: 10px 16px;
+  background: #17483e;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.admin-agendamentos-lista-header button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-agendamentos-vazio {
+  padding: 28px 12px;
+  color: #65746c;
+  text-align: center;
+}
+
+.admin-agendamentos-cards {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-agendamento-card {
+  padding: 22px;
+  background: #fffdfb;
+  border: 1px solid #eee5df;
+  border-radius: 12px;
+}
+
+.admin-agendamento-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eee5df;
+}
+
+.admin-agendamento-legenda {
+  color: #b87583;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.admin-agendamento-topo h3 {
+  margin: 7px 0 4px;
+  color: #17483e;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: normal;
+}
+
+.admin-agendamento-topo p {
+  margin: 0;
+  color: #65746c;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-agendamento-status {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-agendado {
+  background: #edf4ee;
+  color: #17483e;
+}
+
+.status-cancelado {
+  background: #f8e9eb;
+  color: #a34f60;
+}
+
+.status-concluido {
+  background: #eee9f4;
+  color: #66517c;
+}
+
+.admin-agendamento-detalhes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding: 20px 0;
+}
+
+.admin-agendamento-detalhes div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.admin-agendamento-detalhes span {
+  color: #65746c;
+  font-size: 12px;
+}
+
+.admin-agendamento-detalhes strong {
+  color: #244238;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.admin-agendamento-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.admin-agendamento-acoes button {
+  min-height: 40px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-agendamento-editar,
+.admin-agendamento-salvar {
+  background: #17483e;
+  color: #ffffff;
+}
+
+.admin-agendamento-cancelar {
+  background: #f8e9eb;
+  color: #a34f60;
+}
+
+.admin-agendamento-excluir {
+  background: #eee5df;
+  color: #694d43;
+}
+
+.admin-agendamento-secundario {
+  background: #eee5df;
+  color: #244238;
+}
+
+.admin-agendamento-edicao {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid #eee5df;
+}
+
+.admin-agendamento-edicao h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #17483e;
+  font-family: Georgia, serif;
+  font-size: 20px;
+  font-weight: normal;
+}
+
+.admin-agendamento-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-agendamento-campo label {
+  color: #244238;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-agendamento-campo input,
+.admin-agendamento-campo select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #faf7f2;
+  color: #244238;
+  border: 1px solid #d9d4cc;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.admin-agendamento-campo input:focus,
+.admin-agendamento-campo select:focus {
+  outline: none;
+  border-color: #d99ba6;
+  box-shadow: 0 0 0 3px rgba(217, 155, 166, 0.2);
+}
+
+.admin-agendamento-edicao .admin-agendamento-acoes {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 800px) {
+  .admin-agendamentos-resumo {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-agendamento-detalhes {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .admin-agendamento-edicao {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-agendamentos-page {
+    padding: 24px 12px;
+  }
+
+  .admin-agendamentos-lista {
+    padding: 18px 14px;
+  }
+
+  .admin-agendamentos-lista-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-agendamentos-resumo {
+    gap: 10px;
+  }
+
+  .admin-agendamentos-resumo article {
+    padding: 16px;
+  }
+
+  .admin-agendamento-topo {
+    flex-direction: column;
+  }
+
+  .admin-agendamento-detalhes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-agendamento-edicao {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-agendamento-edicao h4,
+  .admin-agendamento-edicao .admin-agendamento-acoes {
+    grid-column: 1;
+  }
+
+  .admin-agendamento-acoes button {
+    flex: 1;
+  }
+}
