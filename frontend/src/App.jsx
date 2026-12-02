@@ -15,6 +15,7 @@ import Servicos from "./pages/Servicos";
 import Agendamento from "./pages/Agendamento";
 import ServicosAdmin from "./pages/admin/ServicosAdmin";
 import Dashboard from "./pages/admin/Dashboard";
+import AgendamentosAdmin from "./pages/admin/AgendamentosAdmin";
 
 function AppRoutes() {
   const [token, setToken] = useState(() =>
@@ -42,8 +43,8 @@ function AppRoutes() {
     setUsuario(usuarioRecebido);
 
     if (usuarioRecebido.role === "admin") {
-  navigate("/admin");
-  } else {
+      navigate("/admin");
+    } else {
       navigate("/agendamento");
     }
   }
@@ -95,6 +96,18 @@ function AppRoutes() {
         }
       />
 
+    <Route
+        path="/admin/agendamentos"
+        element={
+          !token ? (
+            <Navigate to="/login" replace />
+          ) : usuario?.role === "admin" ? (
+            <AgendamentosAdmin />
+          ) : (
+            <Navigate to="/agendamento" replace />
+          )
+        }
+      />
       <Route
         path="/admin/servicos"
         element={
