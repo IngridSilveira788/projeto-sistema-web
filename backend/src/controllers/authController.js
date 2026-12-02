@@ -12,6 +12,13 @@ async function register(req, res) {
       });
     }
 
+    const usuario = await User.create({
+      name,
+      email,
+      password: passwordHash,
+      role: "cliente",
+    });
+
     const usuarioExistente = await User.findOne({ email });
 
     if (usuarioExistente) {
@@ -74,15 +81,21 @@ async function login(req, res) {
     }
 
     const token = jwt.sign(
-      { id: usuario._id },
-      process.env.JWT_SECRET,
-      { expiresIn: "8h" }
-    );
+  {
+    id: usuario._id,
+    role: usuario.role || "cliente",
+  },
+  process.env.JWT_SECRET,
+  { expiresIn: "8h" }
+);
 
     return res.json({
       mensagem: "Login realizado com sucesso",
       token,
+      role: usuario.role || "cliente",
     });
+
+
     
   } catch (erro) {
     return res.status(500).json({
