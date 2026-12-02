@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import {
   BrowserRouter,
@@ -12,20 +13,48 @@ import Login from "./pages/Login";
 import Cadastro from "./pages/Cadastro";
 import Servicos from "./pages/Servicos";
 import Agendamento from "./pages/Agendamento";
+import ServicosAdmin from "./pages/admin/ServicosAdmin";
+import Dashboard from "./pages/admin/Dashboard";
 
 function AppRoutes() {
-  const [token, setToken] = useState(() => localStorage.getItem("token"));
+  const [token, setToken] = useState(() =>
+    localStorage.getItem("token")
+  );
+
+  const [usuario, setUsuario] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("usuario"));
+    } catch {
+      return null;
+    }
+  });
+
   const navigate = useNavigate();
 
-  function handleLogin(tokenRecebido) {
+  function handleLogin(tokenRecebido, usuarioRecebido) {
     localStorage.setItem("token", tokenRecebido);
+    localStorage.setItem(
+      "usuario",
+      JSON.stringify(usuarioRecebido)
+    );
+
     setToken(tokenRecebido);
-    navigate("/agendamento");
+    setUsuario(usuarioRecebido);
+
+    if (usuarioRecebido.role === "admin") {
+  navigate("/admin");
+  } else {
+      navigate("/agendamento");
+    }
   }
 
   function handleLogout() {
     localStorage.removeItem("token");
+    localStorage.removeItem("usuario");
+
     setToken(null);
+    setUsuario(null);
+
     navigate("/login");
   }
 
@@ -43,10 +72,38 @@ function AppRoutes() {
       <Route
         path="/servicos"
         element={
-          token ? (
+          !token ? (
+            <Navigate to="/login" replace />
+          ) : usuario?.role === "admin" ? (
             <Servicos onLogout={handleLogout} />
           ) : (
+            <Navigate to="/agendamento" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/admin"
+        element={
+          !token ? (
             <Navigate to="/login" replace />
+          ) : usuario?.role === "admin" ? (
+            <Dashboard onLogout={handleLogout} />
+          ) : (
+            <Navigate to="/agendamento" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/admin/servicos"
+        element={
+          !token ? (
+            <Navigate to="/login" replace />
+          ) : usuario?.role === "admin" ? (
+            <ServicosAdmin />
+          ) : (
+            <Navigate to="/agendamento" replace />
           )
         }
       />
@@ -54,10 +111,12 @@ function AppRoutes() {
       <Route
         path="/agendamento"
         element={
-          token ? (
+          !token ? (
+            <Navigate to="/login" replace />
+          ) : usuario?.role === "cliente" ? (
             <Agendamento onLogout={handleLogout} />
           ) : (
-            <Navigate to="/login" replace />
+            <Navigate to="/servicos" replace />
           )
         }
       />

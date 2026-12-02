@@ -1,5 +1,22 @@
+
 const Agendamento = require("../models/Agendamento");
 const Servico = require("../models/Servico");
+
+// Define quais agendamentos o usuário pode acessar.
+function filtroPorPermissao(req, id = null) {
+  const filtro = {};
+
+  if (id) {
+    filtro._id = id;
+  }
+
+  // Administradores podem acessar todos os registros.
+  if (req.userRole !== "admin") {
+    filtro.usuario = req.userId;
+  }
+
+  return filtro;
+}
 
 async function criarAgendamento(req, res) {
   try {
@@ -49,9 +66,11 @@ async function criarAgendamento(req, res) {
 
 async function listarAgendamentos(req, res) {
   try {
-    const agendamentos = await Agendamento.find({
-      usuario: req.userId,
-    }).populate("servico");
+    const agendamentos = await Agendamento.find(
+      filtroPorPermissao(req)
+    )
+      .populate("servico")
+      .populate("usuario", "name email");
 
     return res.json(agendamentos);
   } catch (erro) {
@@ -63,10 +82,11 @@ async function listarAgendamentos(req, res) {
 
 async function buscarAgendamento(req, res) {
   try {
-    const agendamento = await Agendamento.findOne({
-      _id: req.params.id,
-      usuario: req.userId,
-    }).populate("servico");
+    const agendamento = await Agendamento.findOne(
+      filtroPorPermissao(req, req.params.id)
+    )
+      .populate("servico")
+      .populate("usuario", "name email");
 
     if (!agendamento) {
       return res.status(404).json({
@@ -84,10 +104,9 @@ async function buscarAgendamento(req, res) {
 
 async function atualizarAgendamento(req, res) {
   try {
-    const agendamento = await Agendamento.findOne({
-      _id: req.params.id,
-      usuario: req.userId,
-    });
+    const agendamento = await Agendamento.findOne(
+      filtroPorPermissao(req, req.params.id)
+    );
 
     if (!agendamento) {
       return res.status(404).json({
@@ -95,9 +114,26 @@ async function atualizarAgendamento(req, res) {
       });
     }
 
+    if (agendamento.status === "cancelado") {
+      return res.status(400).json({
+        mensagem: "Não é possível atualizar um agendamento cancelado",
+      });
+    }
+
     const novaData = req.body.data || agendamento.data;
-    const novoHorario =
-      req.body.horario || agendamento.horario;
+    const novoHorario = req.body.horario || agendamento.horario;
+
+    if (req.body.servico) {
+      const servicoExiste = await Servico.findById(req.body.servico);
+
+      if (!servicoExiste) {
+        return res.status(404).json({
+          mensagem: "Serviço não encontrado",
+        });
+      }
+
+      agendamento.servico = req.body.servico;
+    }
 
     const conflito = await Agendamento.findOne({
       _id: { $ne: agendamento._id },
@@ -112,14 +148,15 @@ async function atualizarAgendamento(req, res) {
       });
     }
 
-    if (req.body.servico) {
-      agendamento.servico = req.body.servico;
-    }
-
     agendamento.data = novaData;
     agendamento.horario = novoHorario;
 
     await agendamento.save();
+
+    await agendamento.populate([
+      { path: "servico" },
+      { path: "usuario", select: "name email" },
+    ]);
 
     return res.json({
       mensagem: "Agendamento atualizado com sucesso",
@@ -135,14 +172,19 @@ async function atualizarAgendamento(req, res) {
 
 async function cancelarAgendamento(req, res) {
   try {
-    const agendamento = await Agendamento.findOne({
-      _id: req.params.id,
-      usuario: req.userId,
-    });
+    const agendamento = await Agendamento.findOne(
+      filtroPorPermissao(req, req.params.id)
+    );
 
     if (!agendamento) {
       return res.status(404).json({
         mensagem: "Agendamento não encontrado",
+      });
+    }
+
+    if (agendamento.status === "cancelado") {
+      return res.status(400).json({
+        mensagem: "Este agendamento já está cancelado",
       });
     }
 
@@ -163,10 +205,9 @@ async function cancelarAgendamento(req, res) {
 
 async function excluirAgendamento(req, res) {
   try {
-    const agendamento = await Agendamento.findOneAndDelete({
-      _id: req.params.id,
-      usuario: req.userId,
-    });
+    const agendamento = await Agendamento.findOneAndDelete(
+      filtroPorPermissao(req, req.params.id)
+    );
 
     if (!agendamento) {
       return res.status(404).json({
