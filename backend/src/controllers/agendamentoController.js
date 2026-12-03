@@ -76,7 +76,10 @@ async function criarAgendamento(req, res) {
       servico,
       data,
       horario,
+      
     });
+
+    return res.status(201).json(agendamento);
 
     } catch (erro) {
     if (erro.code === 11000) {
