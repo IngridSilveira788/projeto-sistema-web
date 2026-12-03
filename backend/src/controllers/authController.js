@@ -87,6 +87,7 @@ async function register(req, res) {
 
     return res.status(500).json({
       mensagem: "Erro ao cadastrar usuário",
+      
     });
   }
 }
@@ -159,6 +160,7 @@ async function login(req, res) {
   } catch (erro) {
     return res.status(500).json({
       mensagem: "Erro ao realizar login",
+      
     });
   }
 }
