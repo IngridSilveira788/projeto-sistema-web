@@ -16,6 +16,7 @@ import Agendamento from "./pages/Agendamento";
 import ServicosAdmin from "./pages/admin/ServicosAdmin";
 import Dashboard from "./pages/admin/Dashboard";
 import AgendamentosAdmin from "./pages/admin/AgendamentosAdmin";
+import MeusAgendamentos from "./pages/MeusAgendamentos";
 
 function AppRoutes() {
   const [token, setToken] = useState(() =>
@@ -130,6 +131,19 @@ function AppRoutes() {
             <Agendamento onLogout={handleLogout} />
           ) : (
             <Navigate to="/servicos" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/meus-agendamentos"
+        element={
+          !token ? (
+            <Navigate to="/login" replace />
+          ) : usuario?.role === "cliente" ? (
+            <MeusAgendamentos />
+          ) : (
+            <Navigate to="/admin" replace />
           )
         }
       />
