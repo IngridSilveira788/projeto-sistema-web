@@ -5,6 +5,25 @@ const cors = require("cors");
 
 require("dotenv").config();
 
+
+const variaveisObrigatorias = [
+  "MONGODB_URI",
+  "JWT_SECRET",
+];
+
+const variaveisAusentes = variaveisObrigatorias.filter(
+  (variavel) => !process.env[variavel]?.trim()
+);
+
+if (variaveisAusentes.length > 0) {
+  console.error(
+    `Variáveis de ambiente obrigatórias ausentes: ${variaveisAusentes.join(", ")}`
+  );
+
+  process.exit(1);
+}
+
+
 const authRoutes = require("./routes/authRoutes");
 const servicoRoutes = require("./routes/servicoRoutes");
 const agendamentoRoutes = require("./routes/agendamentoRoutes");
