@@ -22,7 +22,6 @@ function filtroPorPermissao(req, id = null) {
   return filtro;
 }
 
-async function criarAgendamento(req, res) {
 
 async function criarAgendamento(req, res) {
   try {
