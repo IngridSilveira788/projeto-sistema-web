@@ -143,8 +143,35 @@ async function atualizarAgendamento(req, res) {
       });
     }
 
-    const novaData = req.body.data || agendamento.data;
-    const novoHorario = req.body.horario || agendamento.horario;
+    
+    const body = req.body || {};
+
+    const novaData = Object.hasOwn(body, "data")
+      ? body.data
+      : agendamento.data;
+
+    const novoHorario = Object.hasOwn(body, "horario")
+      ? body.horario
+      : agendamento.horario;
+
+    if (!validarData(novaData)) {
+      return res.status(400).json({
+        mensagem: "Data inválida. Utilize o formato AAAA-MM-DD",
+      });
+    }
+
+    if (!validarHorario(novoHorario)) {
+      return res.status(400).json({
+        mensagem: "Horário inválido. Utilize o formato HH:mm",
+      });
+    }
+
+    if (agendamentoNoPassado(novaData, novoHorario)) {
+      return res.status(400).json({
+        mensagem: "Não é possível atualizar para uma data ou horário passado",
+      });
+    }
+
 
     if (req.body.servico) {
       const servicoExiste = await Servico.findById(req.body.servico);
