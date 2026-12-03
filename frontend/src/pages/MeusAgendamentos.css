@@ -1,0 +1,291 @@
+
+.meus-agendamentos-page {
+  min-height: 100vh;
+  padding: 48px 20px;
+  background: #faf7f2;
+  color: #244238;
+  font-family: Arial, sans-serif;
+}
+
+.meus-agendamentos-container {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.meus-agendamentos-voltar {
+  padding: 10px 16px;
+  margin-bottom: 32px;
+  border: 1px solid #244238;
+  border-radius: 8px;
+  background: transparent;
+  color: #244238;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.meus-agendamentos-voltar:hover {
+  background: #eee5df;
+}
+
+.meus-agendamentos-subtitulo {
+  margin-bottom: 10px;
+  color: #b87583;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.meus-agendamentos-container h1 {
+  margin: 0 0 12px;
+  color: #d99ba6;
+  font-family: Georgia, serif;
+  font-size: 36px;
+}
+
+.meus-agendamentos-descricao {
+  margin-bottom: 32px;
+  color: #6c746e;
+  line-height: 1.6;
+}
+
+.meus-agendamentos-lista {
+  display: grid;
+  gap: 18px;
+}
+
+.meus-agendamentos-card {
+  padding: 24px;
+  border: 1px solid #eee5df;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(36, 66, 56, 0.06);
+}
+
+.meus-agendamentos-card-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.meus-agendamentos-card-topo h2 {
+  margin: 0;
+  color: #244238;
+  font-family: Georgia, serif;
+  font-size: 21px;
+}
+
+.meus-agendamentos-status {
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.status-agendado {
+  background: #e4eee7;
+  color: #244238;
+}
+
+.status-cancelado {
+  background: #f6e5e5;
+  color: #9b4545;
+}
+
+.status-concluido {
+  background: #eee5df;
+  color: #765d50;
+}
+
+.meus-agendamentos-detalhes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.meus-agendamentos-detalhes p {
+  margin: 0;
+  color: #626b65;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.meus-agendamentos-detalhes strong {
+  color: #244238;
+}
+
+.meus-agendamentos-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.meus-agendamentos-acoes button {
+  min-width: 130px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.meus-agendamentos-acoes button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.meus-agendamentos-acoes button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.botao-remarcar {
+  background: #244238;
+  color: #fff;
+}
+
+.botao-remarcar:hover:not(:disabled) {
+  background: #17483e;
+}
+
+.botao-cancelar {
+  background: #f6e5e5;
+  color: #9b4545;
+}
+
+.botao-cancelar:hover:not(:disabled) {
+  background: #efd5d5;
+}
+
+.meus-agendamentos-formulario {
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid #eee5df;
+  border-radius: 10px;
+  background: #faf7f2;
+}
+
+.meus-agendamentos-formulario h3 {
+  margin: 0 0 18px;
+  color: #244238;
+  font-family: Georgia, serif;
+  font-size: 19px;
+}
+
+.meus-agendamentos-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.meus-agendamentos-campos label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #244238;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.meus-agendamentos-campos input {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px;
+  border: 1px solid #ddd2c8;
+  border-radius: 7px;
+  background: #fff;
+  color: #244238;
+  font: inherit;
+}
+
+.meus-agendamentos-campos input:focus {
+  outline: none;
+  border-color: #b87583;
+  box-shadow: 0 0 0 3px rgba(184, 117, 131, 0.13);
+}
+
+.meus-agendamentos-mensagem {
+  padding: 16px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  background: #eee5df;
+  color: #244238;
+}
+
+.meus-agendamentos-mensagem.erro {
+  background: #f6e5e5;
+  color: #9b4545;
+}
+
+.meus-agendamentos-mensagem.sucesso {
+  background: #e4eee7;
+  color: #244238;
+}
+
+.meus-agendamentos-vazio {
+  padding: 40px 24px;
+  border: 1px solid #eee5df;
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+
+.meus-agendamentos-vazio h2 {
+  color: #244238;
+  font-family: Georgia, serif;
+}
+
+.meus-agendamentos-vazio p {
+  color: #6c746e;
+  line-height: 1.6;
+}
+
+.meus-agendamentos-vazio button {
+  padding: 12px 22px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 8px;
+  background: #17483e;
+  color: #fff;
+  cursor: pointer;
+}
+
+.meus-agendamentos-vazio button:hover {
+  background: #244238;
+}
+
+@media (max-width: 600px) {
+  .meus-agendamentos-page {
+    padding: 30px 16px;
+  }
+
+  .meus-agendamentos-container h1 {
+    font-size: 29px;
+  }
+
+  .meus-agendamentos-card-topo {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .meus-agendamentos-detalhes {
+    grid-template-columns: 1fr;
+  }
+
+  .meus-agendamentos-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .meus-agendamentos-acoes {
+    flex-direction: column;
+  }
+
+  .meus-agendamentos-acoes button {
+    width: 100%;
+  }
+}

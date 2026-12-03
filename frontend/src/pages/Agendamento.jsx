@@ -78,6 +78,14 @@ function Agendamento() {
           ← Voltar ao início
         </button>
 
+        <button
+          type="button"
+          className="voltar-button"
+          onClick={() => navigate("/meus-agendamentos")}
+        >
+          Meus agendamentos
+        </button>
+
         <p className="agendamento-subtitulo">
           SEU MOMENTO DE CUIDADO
         </p>
@@ -101,8 +109,7 @@ function Agendamento() {
 
               {servicos.map((item) => (
                 <option key={item._id} value={item._id}>
-                  {item.nome} — R${" "}
-                  {Number(item.preco).toFixed(2)}
+                  {item.nome} — R$ {Number(item.preco).toFixed(2)}
                 </option>
               ))}
             </select>
