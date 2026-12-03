@@ -78,8 +78,13 @@ async function criarAgendamento(req, res) {
       horario,
     });
 
-    return res.status(201).json(agendamento);
-  } catch (erro) {
+    } catch (erro) {
+    if (erro.code === 11000) {
+      return res.status(409).json({
+        mensagem: "Este horário já está ocupado",
+      });
+    }
+
     return res.status(500).json({
       mensagem: "Erro ao criar agendamento",
     });
@@ -213,9 +218,14 @@ async function atualizarAgendamento(req, res) {
       agendamento,
     });
   } catch (erro) {
+    if (erro.code === 11000) {
+      return res.status(409).json({
+        mensagem: "Este horário já está ocupado",
+      });
+    }
+
     return res.status(400).json({
       mensagem: "Erro ao atualizar agendamento",
-      erro: erro.message,
     });
   }
 }
