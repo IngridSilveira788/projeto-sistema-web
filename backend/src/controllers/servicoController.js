@@ -20,7 +20,7 @@ async function criarServico(req, res) {
   } catch (erro) {
     return res.status(500).json({
       mensagem: "Erro ao criar serviço",
-      erro: erro.message,
+      
     });
   }
 }
@@ -78,7 +78,7 @@ async function atualizarServico(req, res) {
   } catch (erro) {
     return res.status(400).json({
       mensagem: "Erro ao atualizar serviço",
-      erro: erro.message,
+      
     });
   }
 }

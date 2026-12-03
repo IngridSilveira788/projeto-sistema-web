@@ -90,6 +90,7 @@ async function criarAgendamento(req, res) {
 
     return res.status(500).json({
       mensagem: "Erro ao criar agendamento",
+      
     });
   }
 }
@@ -229,6 +230,7 @@ async function atualizarAgendamento(req, res) {
 
     return res.status(400).json({
       mensagem: "Erro ao atualizar agendamento",
+      
     });
   }
 }

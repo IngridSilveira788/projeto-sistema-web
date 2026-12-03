@@ -2,25 +2,76 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
-const authRoutes = require("./routes/authRoutes");
-const servicoRoutes = require("./routes/servicoRoutes");
-const agendamentoRoutes = require("./routes/agendamentoRoutes");
+
 require("dotenv").config();
 
 
+const variaveisObrigatorias = [
+  "MONGODB_URI",
+  "JWT_SECRET",
+];
+
+const variaveisAusentes = variaveisObrigatorias.filter(
+  (variavel) => !process.env[variavel]?.trim()
+);
+
+if (variaveisAusentes.length > 0) {
+  console.error(
+    `Variáveis de ambiente obrigatórias ausentes: ${variaveisAusentes.join(", ")}`
+  );
+
+  process.exit(1);
+}
+
+
+const authRoutes = require("./routes/authRoutes");
+const servicoRoutes = require("./routes/servicoRoutes");
+const agendamentoRoutes = require("./routes/agendamentoRoutes");
+
 const app = express();
 
+const origensPermitidas = (
+  process.env.CORS_ORIGINS || "http://localhost:5173"
+)
+  .split(",")
+  .map((origem) => origem.trim())
+  .filter(Boolean);
+
 // Middlewares
-app.use(cors());
+app.use(
+  cors({
+    origin(origem, callback) {
+      callback(
+        null,
+        !origem || origensPermitidas.includes(origem)
+      );
+    },
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "OPTIONS",
+    ],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+    ],
+  })
+);
+
 app.use(express.json());
+
 app.use("/api/auth", authRoutes);
 app.use("/api/servicos", servicoRoutes);
 app.use("/api/agendamentos", agendamentoRoutes);
 
-// Rota inicial para testar o servidor
+// Rota inicial
 app.get("/", (req, res) => {
   res.json({
-    mensagem: "API do Sistema de Agenda de Serviços funcionando!"
+    mensagem:
+      "API do Sistema de Agenda de Serviços funcionando!",
   });
 });
 
@@ -33,10 +84,11 @@ mongoose
     const PORT = process.env.PORT || 3000;
 
     app.listen(PORT, () => {
-      console.log(`Servidor rodando em http://localhost:${PORT}`);
+      console.log(
+        `Servidor rodando em http://localhost:${PORT}`
+      );
     });
   })
   .catch((error) => {
     console.error("Erro ao conectar ao MongoDB:", error);
   });
-
