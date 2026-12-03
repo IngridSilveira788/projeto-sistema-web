@@ -1,4 +1,8 @@
-
+const {
+  validarData,
+  validarHorario,
+  agendamentoNoPassado,
+} = require("../utils/validarAgendamento");
 const Agendamento = require("../models/Agendamento");
 const Servico = require("../models/Servico");
 
@@ -18,13 +22,32 @@ function filtroPorPermissao(req, id = null) {
   return filtro;
 }
 
+
 async function criarAgendamento(req, res) {
   try {
-    const { servico, data, horario } = req.body;
+    const { servico, data, horario } = req.body || {};
 
     if (!servico || !data || !horario) {
       return res.status(400).json({
         mensagem: "Serviço, data e horário são obrigatórios",
+      });
+    }
+
+    if (!validarData(data)) {
+      return res.status(400).json({
+        mensagem: "Data inválida. Utilize o formato AAAA-MM-DD",
+      });
+    }
+
+    if (!validarHorario(horario)) {
+      return res.status(400).json({
+        mensagem: "Horário inválido. Utilize o formato HH:mm",
+      });
+    }
+
+    if (agendamentoNoPassado(data, horario)) {
+      return res.status(400).json({
+        mensagem: "Não é possível realizar agendamentos no passado",
       });
     }
 
@@ -53,16 +76,25 @@ async function criarAgendamento(req, res) {
       servico,
       data,
       horario,
+      
     });
 
     return res.status(201).json(agendamento);
-  } catch (erro) {
+
+    } catch (erro) {
+    if (erro.code === 11000) {
+      return res.status(409).json({
+        mensagem: "Este horário já está ocupado",
+      });
+    }
+
     return res.status(500).json({
       mensagem: "Erro ao criar agendamento",
       
     });
   }
 }
+
 
 async function listarAgendamentos(req, res) {
   try {
@@ -120,8 +152,35 @@ async function atualizarAgendamento(req, res) {
       });
     }
 
-    const novaData = req.body.data || agendamento.data;
-    const novoHorario = req.body.horario || agendamento.horario;
+    
+    const body = req.body || {};
+
+    const novaData = Object.hasOwn(body, "data")
+      ? body.data
+      : agendamento.data;
+
+    const novoHorario = Object.hasOwn(body, "horario")
+      ? body.horario
+      : agendamento.horario;
+
+    if (!validarData(novaData)) {
+      return res.status(400).json({
+        mensagem: "Data inválida. Utilize o formato AAAA-MM-DD",
+      });
+    }
+
+    if (!validarHorario(novoHorario)) {
+      return res.status(400).json({
+        mensagem: "Horário inválido. Utilize o formato HH:mm",
+      });
+    }
+
+    if (agendamentoNoPassado(novaData, novoHorario)) {
+      return res.status(400).json({
+        mensagem: "Não é possível atualizar para uma data ou horário passado",
+      });
+    }
+
 
     if (req.body.servico) {
       const servicoExiste = await Servico.findById(req.body.servico);
@@ -163,6 +222,12 @@ async function atualizarAgendamento(req, res) {
       agendamento,
     });
   } catch (erro) {
+    if (erro.code === 11000) {
+      return res.status(409).json({
+        mensagem: "Este horário já está ocupado",
+      });
+    }
+
     return res.status(400).json({
       mensagem: "Erro ao atualizar agendamento",
       

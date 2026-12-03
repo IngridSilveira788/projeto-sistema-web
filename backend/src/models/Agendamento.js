@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const agendamentoSchema = new mongoose.Schema(
@@ -35,4 +36,20 @@ const agendamentoSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model("Agendamento", agendamentoSchema);
+agendamentoSchema.index(
+  { data: 1, horario: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: {
+        $in: ["agendado", "concluido"],
+      },
+    },
+    name: "agendamento_horario_unico",
+  }
+);
+
+module.exports = mongoose.model(
+  "Agendamento",
+  agendamentoSchema
+);
