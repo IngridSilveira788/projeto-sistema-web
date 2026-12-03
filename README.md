@@ -30,7 +30,7 @@ Para acessar o painel administrativo e testar as funcionalidades do sistema, uti
 - **E-mail:** admin1234@gmail.com
 - **Senha:** admin1234
 
-Essa conta é destinada exclusivamente à demonstração e avaliação acadêmica. Não utilize essas credenciais em produção. Altere a senha e remova as credenciais de demonstração do README antes de disponibilizar o sistema publicamente.
+Essa conta é destinada exclusivamente à demonstração e avaliação acadêmica. 
 
 Para testar como cliente, basta realizar um cadastro pela tela de registro. Os novos usuários são cadastrados com perfil de cliente.
 
@@ -128,27 +128,6 @@ Instale as dependências:
 ```bash
 npm install
 ```
-
-Configure o arquivo `.env` dentro da pasta backend com as variáveis necessárias:
-
-```env
-PORT=3000
-MONGODB_URI=sua_string_de_conexao_do_mongodb
-JWT_SECRET=sua_chave_secreta
-CORS_ORIGINS=http://localhost:5173,http://localhost:5174,http://localhost:5175
-```
-
-**Importante:** substitua os valores de exemplo pelos dados reais do ambiente. Não compartilhe nem envie o arquivo `.env` para o GitHub.
-
-Inicie o servidor:
-
-```bash
-npm run dev
-```
-
-Quando estiver funcionando, deverá aparecer uma mensagem informando que o MongoDB foi conectado e que o servidor está rodando em:
-
-http://localhost:3000
 
 ### 3. Configurar e iniciar o frontend
 
