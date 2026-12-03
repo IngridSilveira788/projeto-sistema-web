@@ -1,4 +1,8 @@
-
+const {
+  validarData,
+  validarHorario,
+  agendamentoNoPassado,
+} = require("../utils/validarAgendamento");
 const Agendamento = require("../models/Agendamento");
 const Servico = require("../models/Servico");
 
@@ -19,12 +23,32 @@ function filtroPorPermissao(req, id = null) {
 }
 
 async function criarAgendamento(req, res) {
+
+async function criarAgendamento(req, res) {
   try {
-    const { servico, data, horario } = req.body;
+    const { servico, data, horario } = req.body || {};
 
     if (!servico || !data || !horario) {
       return res.status(400).json({
         mensagem: "Serviço, data e horário são obrigatórios",
+      });
+    }
+
+    if (!validarData(data)) {
+      return res.status(400).json({
+        mensagem: "Data inválida. Utilize o formato AAAA-MM-DD",
+      });
+    }
+
+    if (!validarHorario(horario)) {
+      return res.status(400).json({
+        mensagem: "Horário inválido. Utilize o formato HH:mm",
+      });
+    }
+
+    if (agendamentoNoPassado(data, horario)) {
+      return res.status(400).json({
+        mensagem: "Não é possível realizar agendamentos no passado",
       });
     }
 
@@ -59,10 +83,10 @@ async function criarAgendamento(req, res) {
   } catch (erro) {
     return res.status(500).json({
       mensagem: "Erro ao criar agendamento",
-      erro: erro.message,
     });
   }
 }
+
 
 async function listarAgendamentos(req, res) {
   try {
