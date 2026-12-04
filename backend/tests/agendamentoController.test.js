@@ -39,7 +39,7 @@ async function executar(controller, body) {
 
 const agendamentoValido = {
   servico: "servico-teste",
-  data: "2099-12-20",
+  data: "2099-12-21",
   horario: "14:00",
 };
 
@@ -92,9 +92,12 @@ test("Bloqueia horario ocupado", async (t) => {
     _id: "servico-teste",
   }));
 
-  t.mock.method(Agendamento, "findOne", async () => ({
-    _id: "agendamento-existente",
-  }));
+  t.mock.method(Agendamento, "find", async () => [
+  {
+    horario: "14:00",
+    duracaoMinutos: 60,
+  },
+  ]);
 
   const resultado = await executar(
     criarAgendamento,
@@ -109,7 +112,7 @@ test("Cria agendamento valido", async (t) => {
     _id: "servico-teste",
   }));
 
-  t.mock.method(Agendamento, "findOne", async () => null);
+  t.mock.method(Agendamento, "find", async () => []);
 
   t.mock.method(Agendamento, "create", async (dados) => ({
     _id: "novo-agendamento",
@@ -132,7 +135,7 @@ test("Retorna 409 em conflito simultaneo", async (t) => {
     _id: "servico-teste",
   }));
 
-  t.mock.method(Agendamento, "findOne", async () => null);
+  t.mock.method(Agendamento, "find", async () => []);
 
   t.mock.method(Agendamento, "create", async () => {
     const erro = new Error("Horario duplicado");

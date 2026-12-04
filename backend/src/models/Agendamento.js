@@ -25,6 +25,15 @@ const agendamentoSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Cópia da duração do serviço no momento do agendamento.
+    duracaoMinutos: {
+      type: Number,
+      required: true,
+      default: 60,
+      min: 15,
+      max: 480,
+    },
+
     status: {
       type: String,
       enum: ["agendado", "cancelado", "concluido"],
@@ -49,7 +58,4 @@ agendamentoSchema.index(
   }
 );
 
-module.exports = mongoose.model(
-  "Agendamento",
-  agendamentoSchema
-);
+module.exports = mongoose.model("Agendamento", agendamentoSchema);

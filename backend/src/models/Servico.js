@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const servicoSchema = new mongoose.Schema(
@@ -21,6 +22,18 @@ const servicoSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+    },
+
+    duracaoMinutos: {
+      type: Number,
+      required: true,
+      default: 60,
+      min: 15,
+      max: 480,
+      validate: {
+        validator: Number.isInteger,
+        message: "A duração deve ser um número inteiro de minutos",
+      },
     },
   },
   {
