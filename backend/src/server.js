@@ -2,6 +2,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const perfilRoutes = require("./routes/perfilRoutes");
 
 require("dotenv").config();
 
@@ -31,7 +32,7 @@ const agendamentoRoutes = require("./routes/agendamentoRoutes");
 const app = express();
 
 const origensPermitidas = (
-  process.env.CORS_ORIGINS || "http://localhost:5173"
+  process.env.CORS_ORIGINS || "http://localhost:5175"
 )
   .split(",")
   .map((origem) => origem.trim())
@@ -66,6 +67,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/servicos", servicoRoutes);
 app.use("/api/agendamentos", agendamentoRoutes);
+app.use("/api/perfil", perfilRoutes);
 
 // Rota inicial
 app.get("/", (req, res) => {

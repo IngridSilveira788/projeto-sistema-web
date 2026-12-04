@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -86,6 +85,14 @@ function Agendamento() {
           Meus agendamentos
         </button>
 
+              <button
+          type="button"
+          className="voltar-button"
+          onClick={() => navigate("/perfil")}
+        >
+          Meu perfil
+        </button>
+        
         <p className="agendamento-subtitulo">
           SEU MOMENTO DE CUIDADO
         </p>

@@ -14,6 +14,7 @@ const {
 
 const router = express.Router();
 
+// Apenas administradores podem cadastrar serviços.
 router.post(
   "/",
   authMiddleware,
@@ -21,10 +22,11 @@ router.post(
   criarServico
 );
 
-router.get("/", authMiddleware, listarServicos);
+// Consultas públicas para permitir visualizar os serviços na página inicial.
+router.get("/", listarServicos);
+router.get("/:id", buscarServico);
 
-router.get("/:id", authMiddleware, buscarServico);
-
+// Apenas administradores podem alterar ou excluir serviços.
 router.put(
   "/:id",
   authMiddleware,

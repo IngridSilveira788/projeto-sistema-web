@@ -17,6 +17,7 @@ import ServicosAdmin from "./pages/admin/ServicosAdmin";
 import Dashboard from "./pages/admin/Dashboard";
 import AgendamentosAdmin from "./pages/admin/AgendamentosAdmin";
 import MeusAgendamentos from "./pages/MeusAgendamentos";
+import Perfil from "./pages/Perfil";
 
 function AppRoutes() {
   const [token, setToken] = useState(() =>
@@ -142,6 +143,19 @@ function AppRoutes() {
             <Navigate to="/login" replace />
           ) : usuario?.role === "cliente" ? (
             <MeusAgendamentos />
+          ) : (
+            <Navigate to="/admin" replace />
+          )
+        }
+      />
+
+      <Route
+        path="/perfil"
+        element={
+          !token ? (
+            <Navigate to="/login" replace />
+          ) : usuario?.role === "cliente" ? (
+            <Perfil />
           ) : (
             <Navigate to="/admin" replace />
           )

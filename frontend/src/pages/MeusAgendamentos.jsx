@@ -155,6 +155,14 @@ function MeusAgendamentos() {
           ← Voltar para agendamento
         </button>
 
+                <button
+          type="button"
+          className="meus-agendamentos-voltar"
+          onClick={() => navigate("/perfil")}
+        >
+          Meu perfil
+        </button>
+        
         <p className="meus-agendamentos-subtitulo">
           SEU HISTÓRICO DE CUIDADO
         </p>
