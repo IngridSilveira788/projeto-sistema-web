@@ -1,8 +1,16 @@
+
 const {
   validarData,
   validarHorario,
   agendamentoNoPassado,
 } = require("../utils/validarAgendamento");
+
+const {
+  horarioDentroDoExpediente,
+  converterHorarioParaMinutos,
+  intervalosSobrepostos,
+} = require("../utils/regrasAgenda");
+
 const Agendamento = require("../models/Agendamento");
 const Servico = require("../models/Servico");
 
@@ -22,7 +30,53 @@ function filtroPorPermissao(req, id = null) {
   return filtro;
 }
 
+// Verifica se o novo horário se sobrepõe a outro agendamento.
+async function existeSobreposicao({
+  data,
+  horario,
+  duracaoMinutos,
+  ignorarId = null,
+}) {
+  const filtro = {
+    data,
+    status: { $ne: "cancelado" },
+  };
 
+  if (ignorarId) {
+    filtro._id = { $ne: ignorarId };
+  }
+
+  const agendamentosDoDia = await Agendamento.find(filtro);
+
+  const inicioNovo = converterHorarioParaMinutos(horario);
+  const fimNovo = inicioNovo + duracaoMinutos;
+
+  return agendamentosDoDia.some((existente) => {
+    const inicioExistente = converterHorarioParaMinutos(
+      existente.horario
+    );
+
+    if (inicioExistente === null) {
+      return false;
+    }
+
+    const duracaoExistente =
+      existente.duracaoMinutos ||
+      existente.servico?.duracaoMinutos ||
+      60;
+
+    const fimExistente = inicioExistente + duracaoExistente;
+
+    return intervalosSobrepostos(
+      inicioNovo,
+      fimNovo,
+      inicioExistente,
+      fimExistente
+    );
+  });
+}
+
+// Cria um novo agendamento.
 async function criarAgendamento(req, res) {
   try {
     const { servico, data, horario } = req.body || {};
@@ -59,15 +113,27 @@ async function criarAgendamento(req, res) {
       });
     }
 
-    const conflito = await Agendamento.findOne({
+    const duracaoMinutos = servicoExiste.duracaoMinutos || 60;
+
+    // Valida expediente, dia da semana, duração e intervalo de 15 minutos.
+    if (!horarioDentroDoExpediente(data, horario, duracaoMinutos)) {
+      return res.status(400).json({
+        mensagem:
+          "Horário indisponível. Atendemos de segunda a sábado, das 08h às 17h, com intervalos de 15 minutos.",
+      });
+    }
+
+    // Verifica conflitos considerando a duração dos atendimentos.
+    const conflito = await existeSobreposicao({
       data,
       horario,
-      status: { $ne: "cancelado" },
+      duracaoMinutos,
     });
 
     if (conflito) {
       return res.status(409).json({
-        mensagem: "Este horário já está ocupado",
+        mensagem:
+          "Este horário está ocupado ou se sobrepõe a outro atendimento",
       });
     }
 
@@ -76,12 +142,11 @@ async function criarAgendamento(req, res) {
       servico,
       data,
       horario,
-      
+      duracaoMinutos,
     });
 
     return res.status(201).json(agendamento);
-
-    } catch (erro) {
+  } catch (erro) {
     if (erro.code === 11000) {
       return res.status(409).json({
         mensagem: "Este horário já está ocupado",
@@ -90,12 +155,11 @@ async function criarAgendamento(req, res) {
 
     return res.status(500).json({
       mensagem: "Erro ao criar agendamento",
-      
     });
   }
 }
 
-
+// Lista os agendamentos conforme a permissão do usuário.
 async function listarAgendamentos(req, res) {
   try {
     const agendamentos = await Agendamento.find(
@@ -112,6 +176,7 @@ async function listarAgendamentos(req, res) {
   }
 }
 
+// Busca um agendamento específico.
 async function buscarAgendamento(req, res) {
   try {
     const agendamento = await Agendamento.findOne(
@@ -134,6 +199,7 @@ async function buscarAgendamento(req, res) {
   }
 }
 
+// Atualiza um agendamento existente.
 async function atualizarAgendamento(req, res) {
   try {
     const agendamento = await Agendamento.findOne(
@@ -152,7 +218,6 @@ async function atualizarAgendamento(req, res) {
       });
     }
 
-    
     const body = req.body || {};
 
     const novaData = Object.hasOwn(body, "data")
@@ -177,38 +242,67 @@ async function atualizarAgendamento(req, res) {
 
     if (agendamentoNoPassado(novaData, novoHorario)) {
       return res.status(400).json({
-        mensagem: "Não é possível atualizar para uma data ou horário passado",
+        mensagem:
+          "Não é possível atualizar para uma data ou horário passado",
       });
     }
 
+    let novaDuracaoMinutos =
+      agendamento.duracaoMinutos ||
+      agendamento.servico?.duracaoMinutos ||
+      60;
 
-    if (req.body.servico) {
-      const servicoExiste = await Servico.findById(req.body.servico);
+    let novoServico = null;
 
-      if (!servicoExiste) {
+    // Se o serviço for alterado, recupera sua duração atual.
+    if (body.servico) {
+      novoServico = await Servico.findById(body.servico);
+
+      if (!novoServico) {
         return res.status(404).json({
           mensagem: "Serviço não encontrado",
         });
       }
 
-      agendamento.servico = req.body.servico;
+      novaDuracaoMinutos = novoServico.duracaoMinutos || 60;
     }
 
-    const conflito = await Agendamento.findOne({
-      _id: { $ne: agendamento._id },
+    // Valida as regras de expediente.
+    if (
+      !horarioDentroDoExpediente(
+        novaData,
+        novoHorario,
+        novaDuracaoMinutos
+      )
+    ) {
+      return res.status(400).json({
+        mensagem:
+          "Horário indisponível. Atendemos de segunda a sábado, das 08h às 17h, com intervalos de 15 minutos.",
+      });
+    }
+
+    // Ignora o próprio agendamento ao verificar conflitos.
+    const conflito = await existeSobreposicao({
       data: novaData,
       horario: novoHorario,
-      status: { $ne: "cancelado" },
+      duracaoMinutos: novaDuracaoMinutos,
+      ignorarId: agendamento._id,
     });
 
     if (conflito) {
       return res.status(409).json({
-        mensagem: "Este horário já está ocupado",
+        mensagem:
+          "Este horário está ocupado ou se sobrepõe a outro atendimento",
       });
+    }
+
+    if (novoServico) {
+      agendamento.servico = novoServico._id;
     }
 
     agendamento.data = novaData;
     agendamento.horario = novoHorario;
+    agendamento.duracaoMinutos = novaDuracaoMinutos;
 
     await agendamento.save();
 
@@ -230,11 +324,114 @@ async function atualizarAgendamento(req, res) {
 
     return res.status(400).json({
       mensagem: "Erro ao atualizar agendamento",
-      
     });
   }
 }
 
+// Consulta os horários disponíveis para um serviço em uma data.
+async function consultarDisponibilidade(req, res) {
+  try {
+    const { data, servico } = req.query;
+
+    if (!data || !servico) {
+      return res.status(400).json({
+        mensagem: "Data e serviço são obrigatórios",
+      });
+    }
+
+    if (!validarData(data)) {
+      return res.status(400).json({
+        mensagem: "Data inválida. Utilize o formato AAAA-MM-DD",
+      });
+    }
+
+    const servicoExiste = await Servico.findById(servico);
+
+    if (!servicoExiste) {
+      return res.status(404).json({
+        mensagem: "Serviço não encontrado",
+      });
+    }
+
+    const duracaoMinutos = servicoExiste.duracaoMinutos || 60;
+
+    const horariosDisponiveis = [];
+    const horariosOcupados = [];
+
+    const agendamentosDoDia = await Agendamento.find({
+      data,
+      status: { $in: ["agendado", "concluido"] },
+    });
+
+    const abertura = 8 * 60;
+    const fechamento = 17 * 60;
+
+    for (
+      let inicio = abertura;
+      inicio + duracaoMinutos <= fechamento;
+      inicio += 15
+    ) {
+      const hora = String(Math.floor(inicio / 60)).padStart(2, "0");
+      const minuto = String(inicio % 60).padStart(2, "0");
+      const horario = `${hora}:${minuto}`;
+
+      if (!horarioDentroDoExpediente(data, horario, duracaoMinutos)) {
+        continue;
+      }
+
+      if (agendamentoNoPassado(data, horario)) {
+        continue;
+      }
+
+      const fim = inicio + duracaoMinutos;
+
+      const ocupado = agendamentosDoDia.some((existente) => {
+        const inicioExistente = converterHorarioParaMinutos(
+          existente.horario
+        );
+
+        if (inicioExistente === null) {
+          return false;
+        }
+
+        const duracaoExistente = existente.duracaoMinutos || 60;
+        const fimExistente = inicioExistente + duracaoExistente;
+
+        return intervalosSobrepostos(
+          inicio,
+          fim,
+          inicioExistente,
+          fimExistente
+        );
+      });
+
+      if (ocupado) {
+        horariosOcupados.push(horario);
+      } else {
+        horariosDisponiveis.push(horario);
+      }
+    }
+
+    return res.json({
+      data,
+      servico: {
+        id: servicoExiste._id,
+        nome: servicoExiste.nome,
+        duracaoMinutos,
+      },
+      horariosDisponiveis,
+      horariosOcupados,
+    });
+  } catch (erro) {
+    console.error("Erro ao consultar disponibilidade:", erro);
+
+    return res.status(500).json({
+      mensagem: "Erro ao consultar disponibilidade",
+    });
+  }
+}
+
+// Cancela um agendamento.
 async function cancelarAgendamento(req, res) {
   try {
     const agendamento = await Agendamento.findOne(
@@ -268,6 +465,7 @@ async function cancelarAgendamento(req, res) {
   }
 }
 
+// Exclui um agendamento.
 async function excluirAgendamento(req, res) {
   try {
     const agendamento = await Agendamento.findOneAndDelete(
@@ -297,4 +495,5 @@ module.exports = {
   atualizarAgendamento,
   cancelarAgendamento,
   excluirAgendamento,
+  consultarDisponibilidade,
 };

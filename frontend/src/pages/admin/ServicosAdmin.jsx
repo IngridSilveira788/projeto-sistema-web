@@ -11,6 +11,7 @@ function ServicosAdmin() {
   const [nome, setNome] = useState("");
   const [descricao, setDescricao] = useState("");
   const [preco, setPreco] = useState("");
+  const [duracaoMinutos, setDuracaoMinutos] = useState("60");
   const [servicoEditando, setServicoEditando] = useState(null);
   const [carregando, setCarregando] = useState(false);
   const [salvando, setSalvando] = useState(false);
@@ -40,6 +41,7 @@ function ServicosAdmin() {
     setDescricao("");
     setPreco("");
     setServicoEditando(null);
+    setDuracaoMinutos("60");
   }
 
   function iniciarEdicao(servico) {
@@ -48,6 +50,7 @@ function ServicosAdmin() {
     setDescricao(servico.descricao || "");
     setPreco(String(servico.preco));
     window.scrollTo({ top: 0, behavior: "smooth" });
+    setDuracaoMinutos(String(servico.duracaoMinutos || 60));
   }
 
   async function handleSubmit(e) {
@@ -67,11 +70,23 @@ function ServicosAdmin() {
       return;
     }
 
-    const dados = {
-      nome: nomeLimpo,
-      descricao: descricaoLimpa,
-      preco: precoNumerico,
-    };
+    const duracaoNumerica = Number(duracaoMinutos);
+
+if (
+  !Number.isInteger(duracaoNumerica) ||
+  duracaoNumerica < 15 ||
+  duracaoNumerica > 480
+) {
+  alert("A duração deve ser um número inteiro entre 15 e 480 minutos.");
+  return;
+}
+
+const dados = {
+  nome: nomeLimpo,
+  descricao: descricaoLimpa,
+  preco: precoNumerico,
+  duracaoMinutos: duracaoNumerica,
+};
 
     try {
       setSalvando(true);
@@ -182,6 +197,24 @@ function ServicosAdmin() {
               />
             </div>
 
+            <div className="servicos-campo">
+              <label htmlFor="duracaoMinutos">
+                Duração (minutos)
+              </label>
+
+              <input
+                id="duracaoMinutos"
+                type="number"
+                placeholder="Ex.: 60"
+                value={duracaoMinutos}
+                onChange={(e) => setDuracaoMinutos(e.target.value)}
+                min="15"
+                max="480"
+                step="15"
+                required
+              />
+            </div>
+
             <div className="servicos-campo servicos-campo-largo">
               <label htmlFor="descricao">Descrição</label>
               <textarea
@@ -244,6 +277,10 @@ function ServicosAdmin() {
                     {formatarPreco(servico.preco)}
                   </span>
 
+                  <p className="servico-duracao">
+                    Duração: {servico.duracaoMinutos || 60} minutos
+                  </p>
+                  
                   <div className="servico-acoes">
                     <button
                       type="button"

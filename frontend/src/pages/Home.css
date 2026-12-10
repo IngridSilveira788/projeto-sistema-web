@@ -221,6 +221,7 @@
   background: var(--cream);
   border: 1px solid #eee8e1;
   padding: 28px;
+  min-width: 0;
 }
 
 .booking-card > p {
@@ -258,11 +259,28 @@
 .form-row > div {
   display: grid;
   gap: 10px;
+  min-width: 0;
 }
 
 .booking-card .button {
   justify-self: start;
   margin-top: 10px;
+}
+
+.booking-card select:disabled,
+.booking-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.booking-message {
+  margin: 8px 0;
+  color: var(--muted);
+  font: 12px/1.6 Arial, sans-serif;
+}
+
+.booking-error {
+  color: #b42318;
 }
 
 .footer {
@@ -347,5 +365,82 @@
     padding: 28px 5%;
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+
+/* Legenda dos horários disponíveis e ocupados */
+.horarios-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 8px 0 12px;
+  font: 11px Arial, sans-serif;
+  color: var(--muted);
+}
+
+.horarios-legenda span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.horarios-legenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.horario-livre {
+  background: #2e8b57;
+}
+
+.horario-ocupado {
+  background: #c65b5b;
+}
+
+/* Grade de horários */
+.horarios-grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.horario-opcao {
+  padding: 11px 5px;
+  border: 1px solid #2e8b57;
+  border-radius: 4px;
+  background: #edf6ef;
+  color: #246b43;
+  font: 12px Arial, sans-serif;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.horario-opcao:hover:not(:disabled) {
+  background: #d8ecdc;
+}
+
+.horario-opcao.selecionado {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+  font-weight: bold;
+}
+
+.horario-opcao.ocupado,
+.horario-opcao.ocupado:disabled {
+  background: #f8e5e3;
+  border-color: #d9a5a1;
+  color: #a33d38;
+  cursor: not-allowed;
+  opacity: 1;
+  text-decoration: line-through;
+}
+
+@media (max-width: 400px) {
+  .horarios-grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
